@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153d35">
+<meta name="description" content="Catatan pemasukan, pengeluaran, dan saldo beberapa dompet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>MoneyFlow — Catatan Keuangan</title>
+<style>
+:root{--green:#153d35;--green2:#1e5a4c;--mint:#e8f3ee;--bg:#f4f7f5;--ink:#17231f;--muted:#718078;--red:#c34f45;--line:#e4ebe7;--white:#fff;--shadow:0 8px 28px rgba(20,55,43,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:88px}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px;letter-spacing:-.4px}.logo{width:38px;height:38px;border-radius:13px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:20px}
+.small{font-size:12px;color:var(--muted)}.iconbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--green)}
+.balance{background:linear-gradient(135deg,#153d35,#276653);color:#fff;border-radius:22px;padding:21px;box-shadow:var(--shadow)}
+.balance .label{color:#c7ddd4;font-size:13px}.total{font-size:32px;font-weight:800;letter-spacing:-1px;margin:5px 0 18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#ffffff17;border:1px solid #ffffff20;border-radius:14px;padding:11px}.stat span{display:block;font-size:12px;color:#d0e1da}.stat strong{display:block;margin-top:3px;font-size:16px}
+.section{margin-top:23px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.sectionhead h2{font-size:17px;margin:0;letter-spacing:-.3px}
+.link{background:none;color:var(--green2);font-weight:700;padding:5px}
+.wallets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wallet{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;box-shadow:0 3px 12px #153d3508;min-width:0}
+.wallet-top{display:flex;justify-content:space-between;align-items:center}.wallet-icon{width:34px;height:34px;border-radius:11px;background:var(--mint);display:grid;place-items:center;font-size:17px}.wallet-name{font-weight:700;margin-top:9px}.wallet-amount{font-size:17px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px}
+.action{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 8px;text-align:center;color:var(--green);font-weight:700;box-shadow:0 3px 12px #153d3508}
+.action b{display:block;font-size:23px;margin-bottom:4px}.action small{font-size:12px}
+.filters{display:flex;gap:8px;align-items:center}.filters select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;color:var(--ink);max-width:145px}
+.list{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.tx{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}
+.txicon{width:38px;height:38px;border-radius:13px;background:#f0f4f1;display:grid;place-items:center;font-size:17px;flex:none}
+.txmain{min-width:0;flex:1}.txname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txmeta{font-size:12px;color:var(--muted)}
+.txamount{font-weight:800;white-space:nowrap}.income{color:#21835c}.expense{color:var(--red)}.transfer{color:#5974a4}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+.navinner{width:100%;max-width:760px;display:flex;justify-content:space-around}.navitem{background:none;color:var(--muted);font-size:11px;display:grid;gap:3px;justify-items:center}.navitem span{font-size:19px}.navitem.active{color:var(--green);font-weight:800}
+.modal{position:fixed;inset:0;background:#0c211bb0;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.show{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:23px 23px 18px 18px;padding:20px;max-height:90vh;overflow:auto}
+.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheethead h3{margin:0;font-size:19px}.close{background:#f0f3f1;border-radius:10px;padding:7px 11px}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;color:#59665f;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #dce5df;border-radius:12px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:#39836c}
+.segment{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#f0f4f1;padding:5px;border-radius:13px}.segment button{padding:9px 5px;border-radius:10px;background:transparent;color:#66736c;font-weight:700}.segment button.selected{background:#fff;color:var(--green);box-shadow:0 2px 8px #00000010}
+.primary{width:100%;background:var(--green);color:#fff;padding:13px;border-radius:13px;font-weight:800;margin-top:10px}.secondary{background:#eef4f0;color:var(--green);padding:10px 12px;border-radius:11px;font-weight:700}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}.walletrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.walletrow:last-child{border:0}
+.notice{background:#fff8e8;color:#765a1c;border:1px solid #f0e4c6;padding:11px 13px;border-radius:13px;font-size:12px;margin-top:15px}
+@media(min-width:600px){.app{padding-left:22px;padding-right:22px}.wallets{grid-template-columns:repeat(3,minmax(0,1fr))}.modal{align-items:center}.sheet{border-radius:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">↗</div><div>MoneyFlow<div class="small" style="font-weight:500">Catatan keuangan pribadi</div></div></div><button class="iconbtn" onclick="openBackup()" aria-label="Backup">⚙</button></header>
+<main id="homeView">
+<section class="balance">
+<div class="label">Total seluruh saldo</div><div class="total" id="totalBalance">Rp0</div>
+<div class="stats"><div class="stat"><span>↗ Uang masuk bulan ini</span><strong id="monthIn">Rp0</strong></div><div class="stat"><span>↘ Uang keluar bulan ini</span><strong id="monthOut">Rp0</strong></div></div>
+</section>
+<section class="section"><div class="sectionhead"><h2>Dompet saya</h2><button class="link" onclick="openWallets()">Kelola dompet</button></div><div class="wallets" id="walletGrid"></div></section>
+<div class="actions">
+<button class="action" onclick="openTx('in')"><b>＋</b><small>Uang masuk</small></button>
+<button class="action" onclick="openTx('out')"><b>－</b><small>Uang keluar</small></button>
+<button class="action" onclick="openTx('transfer')"><b>⇄</b><small>Transfer</small></button>
+</div>
+<section class="section"><div class="sectionhead"><h2>Transaksi terbaru</h2><button class="link" onclick="showAll()">Lihat semua</button></div><div class="list" id="recentList"></div></section>
+<div class="notice">Data tersimpan di perangkat ini. Lakukan backup secara berkala melalui menu ⚙ agar data tetap aman saat HP berganti atau browser di-reset.</div>
+</main>
+<main id="allView" style="display:none">
+<section class="section" style="margin-top:5px"><div class="sectionhead"><h2>Semua transaksi</h2><button class="link" onclick="showHome()">Kembali</button></div>
+<div class="filters"><select id="filterMonth" onchange="renderAll()"><option value="all">Semua bulan</option></select><select id="filterWallet" onchange="renderAll()"><option value="all">Semua dompet</option></select></div>
+<div class="list" id="allList" style="margin-top:12px"></div></section>
+</main>
+</div>
+<nav><div class="navinner"><button class="navitem active" id="navHome" onclick="showHome()"><span>⌂</span>Beranda</button><button class="navitem" id="navAll" onclick="showAll()"><span>▤</span>Transaksi</button><button class="navitem" onclick="openWallets()"><span>▣</span>Dompet</button><button class="navitem" onclick="openBackup()"><span>☷</span>Backup</button></div></nav>
+<div class="modal" id="txModal" onclick="backdropClose(event,'txModal')"><div class="sheet"><div class="sheethead"><h3 id="txTitle">Tambah transaksi</h3><button class="close" onclick="closeModal('txModal')">✕</button></div>
+<div class="segment" id="txSegment"><button data-kind="in" onclick="setKind('in')">Masuk</button><button data-kind="out" onclick="setKind('out')">Keluar</button><button data-kind="transfer" onclick="setKind('transfer')">Transfer</button></div>
+<div class="field"><label>Nominal (Rp)</label><input id="txAmount" type="number" min="1" inputmode="numeric" placeholder="Contoh: 50000"></div>
+<div class="field" id="walletField"><label>Dompet</label><select id="txWallet"></select></div>
+<div class="field" id="toWalletField" style="display:none"><label>Dompet tujuan</label><select id="txToWallet"></select></div>
+<div class="field" id="categoryField"><label>Kategori</label><select id="txCategory"></select></div>
+<div class="field"><label>Keterangan</label><input id="txNote" maxlength="80" placeholder="Contoh: makan siang (opsional)"></div>
+<div class="field"><label>Tanggal</label><input id="txDate" type="date"></div>
+<button class="primary" onclick="saveTx()">Simpan transaksi</button></div></div>
+<div class="modal" id="walletModal" onclick="backdropClose(event,'walletModal')"><div class="sheet"><div class="sheethead"><h3>Kelola dompet</h3><button class="close" onclick="closeModal('walletModal')">✕</button></div>
+<div id="walletManage"></div><div class="field"><label>Nama dompet baru</label><input id="newWalletName" maxlength="24" placeholder="Misalnya: BCA, Tunai, DANA"></div><button class="primary" onclick="addWallet()">＋ Tambah dompet</button><p class="small">Dompet yang sudah memiliki transaksi tidak dapat dihapus agar riwayat tetap aman.</p></div></div>
+<div class="modal" id="backupModal" onclick="backdropClose(event,'backupModal')"><div class="sheet"><div class="sheethead"><h3>Backup & pengaturan</h3><button class="close" onclick="closeModal('backupModal')">✕</button></div>
+<p class="small">Simpan salinan data ke file JSON. File ini dapat dipulihkan kembali dari perangkat lain.</p><div class="rowbtns"><button class="secondary" onclick="exportBackup()">Unduh backup JSON</button><button class="secondary" onclick="exportCSV()">Ekspor transaksi CSV</button></div>
+<div class="field" style="margin-top:20px"><label>Pulihkan backup JSON</label><input type="file" id="restoreFile" accept="application/json,.json" onchange="restoreBackup(event)"></div>
+<div class="notice">MoneyFlow bekerja offline setelah pertama kali dibuka dan tersimpan melalui browser yang sama. Jangan hapus data situs sebelum membuat backup.</div></div></div>
+<script>
+const KEY='moneyflow_v1';
+const defaultData=()=>({wallets:[{id:'w1',name:'Tunai',icon:'👛'},{id:'w2',name:'Bank',icon:'🏦'},{id:'w3',name:'E-Wallet',icon:'📱'}],tx:[]});
+let data=load(),kind='in';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||defaultData()}catch{return defaultData()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function rupiah(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0)}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+function wallet(id){return data.wallets.find(w=>w.id===id)}
+function balance(id){return data.tx.reduce((s,t)=>s+(t.kind==='in'&&t.wallet===id?t.amount:0)-(t.kind==='out'&&t.wallet===id?t.amount:0)+(t.kind==='transfer'&&t.to===id?t.amount:0)-(t.kind==='transfer'&&t.wallet===id?t.amount:0),0)}
+function totals(){return data.wallets.reduce((s,w)=>s+balance(w.id),0)}
+function monthTx(k){let m=dateNow().slice(0,7);return data.tx.filter(t=>t.date.startsWith(m)&&t.kind===k).reduce((s,t)=>s+t.amount,0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){document.getElementById('totalBalance').textContent=rupiah(totals());document.getElementById('monthIn').textContent=rupiah(monthTx('in'));document.getElementById('monthOut').textContent=rupiah(monthTx('out'));
+document.getElementById('walletGrid').innerHTML=data.wallets.map(w=>`<div class="wallet"><div class="wallet-top"><div class="wallet-icon">${w.icon||'💼'}</div><span class="small">Saldo</span></div><div class="wallet-name">${esc(w.name)}</div><div class="wallet-amount">${rupiah(balance(w.id))}</div></div>`).join('')||'<div class="empty">Belum ada dompet.</div>';
+let recent=[...data.tx].sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id)).slice(0,5);document.getElementById('recentList').innerHTML=recent.length?recent.map(txHTML).join(''):'<div class="empty">Belum ada transaksi. Tekan Uang masuk atau Uang keluar untuk mulai mencatat.</div>';
+fillFilters();if(document.getElementById('allView').style.display!=='none')renderAll()}
+function txHTML(t){let isIn=t.kind==='in',isTr=t.kind==='transfer';let title=t.note|| (isIn?'Pemasukan':isTr?'Transfer':'Pengeluaran');let meta=(wallet(t.wallet)?.name||'Dompet')+(isTr?' → '+(wallet(t.to)?.name||'Tujuan'):'')+' · '+t.date;let sign=isIn?'+':isTr?'⇄':'−';return `<div class="tx"><div class="txicon">${isIn?'↙':isTr?'⇄':'↗'}</div><div class="txmain"><div class="txname">${esc(title)}</div><div class="txmeta">${esc(meta)}${t.category?' · '+esc(t.category):''}</div></div><div class="txamount ${isIn?'income':isTr?'transfer':'expense'}">${sign} ${rupiah(t.amount)}</div></div>`}
+function fillFilters(){let m=document.getElementById('filterMonth'),w=document.getElementById('filterWallet');if(!m)return;let old=m.value||'all';let months=[...new Set(data.tx.map(t=>t.date.slice(0,7)))].sort().reverse();m.innerHTML='<option value="all">Semua bulan</option>'+months.map(x=>`<option value="${x}">${new Date(x+'-02').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</option>`).join('');m.value=months.includes(old)?old:'all';let ow=w.value||'all';w.innerHTML='<option value="all">Semua dompet</option>'+data.wallets.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');w.value=data.wallets.some(x=>x.id===ow)?ow:'all'}
+function renderAll(){let m=document.getElementById('filterMonth').value,w=document.getElementById('filterWallet').value;let arr=[...data.tx].filter(t=>(m==='all'||t.date.startsWith(m))&&(w==='all'||t.wallet===w||t.to===w)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('allList').innerHTML=arr.length?arr.map(txHTML).join(''):'<div class="empty">Tidak ada transaksi pada filter ini.</div>'}
+function showAll(){document.getElementById('homeView').style.display='none';document.getElementById('allView').style.display='block';document.getElementById('navHome').classList.remove('active');document.getElementById('navAll').classList.add('active');renderAll()}
+function showHome(){document.getElementById('homeView').style.display='block';document.getElementById('allView').style.display='none';document.getElementById('navAll').classList.remove('active');document.getElementById('navHome').classList.add('active')}
+function openTx(k){kind=k;document.getElementById('txAmount').value='';document.getElementById('txNote').value='';document.getElementById('txDate').value=dateNow();let opts=data.wallets.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');document.getElementById('txWallet').innerHTML=opts;document.getElementById('txToWallet').innerHTML=opts;setKind(k);document.getElementById('txModal').classList.add('show')}
+function setKind(k){kind=k;document.querySelectorAll('#txSegment button').forEach(b=>b.classList.toggle('selected',b.dataset.kind===k));document.getElementById('txTitle').textContent=k==='in'?'Catat uang masuk':k==='out'?'Catat uang keluar':'Transfer antar dompet';document.getElementById('toWalletField').style.display=k==='transfer'?'block':'none';document.getElementById('categoryField').style.display=k==='transfer'?'none':'block';document.getElementById('txCategory').innerHTML=(k==='in'?['Gaji','Usaha','Hadiah','Lainnya']:['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Kesehatan','Lainnya']).map(x=>`<option>${x}</option>`).join('')}
+function saveTx(){let amount=Number(document.getElementById('txAmount').value),from=document.getElementById('txWallet').value,to=document.getElementById('txToWallet').value;if(!amount||amount<=0){alert('Masukkan nominal yang valid.');return}if(!from){alert('Tambahkan dompet terlebih dahulu.');return}if(kind==='transfer'&&(from===to||!to)){alert('Pilih dompet tujuan yang berbeda.');return}let t={id:String(Date.now()),kind,amount,wallet:from,to:kind==='transfer'?to:null,category:kind==='transfer'?'Transfer':document.getElementById('txCategory').value,note:document.getElementById('txNote').value.trim(),date:document.getElementById('txDate').value||dateNow()};data.tx.push(t);closeModal('txModal');persist()}
+function openWallets(){document.getElementById('walletManage').innerHTML=data.wallets.map(w=>`<div class="walletrow"><div><b>${w.icon} ${esc(w.name)}</b><div class="small">${rupiah(balance(w.id))}</div></div><button class="secondary" onclick="renameWallet('${w.id}')">Ubah nama</button></div>`).join('');document.getElementById('walletModal').classList.add('show')}
+function addWallet(){let n=document.getElementById('newWalletName').value.trim();if(!n)return;if(data.wallets.some(w=>w.name.toLowerCase()===n.toLowerCase())){alert('Nama dompet sudah ada.');return}data.wallets.push({id:'w'+Date.now(),name:n,icon:'💼'});document.getElementById('newWalletName').value='';persist();openWallets()}
+function renameWallet(id){let w=wallet(id),n=prompt('Nama dompet:',w.name);if(n&&n.trim()){w.name=n.trim().slice(0,24);persist();openWallets()}}
+function openBackup(){document.getElementById('backupModal').classList.add('show')}
+function exportBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,'moneyflow-backup-'+dateNow()+'.json')}
+function exportCSV(){let rows=[['Tanggal','Jenis','Nominal','Dompet','Dompet Tujuan','Kategori','Keterangan'],...data.tx.map(t=>[t.date,t.kind,t.amount,wallet(t.wallet)?.name||'',wallet(t.to)?.name||'',t.category||'',t.note||''])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'moneyflow-transaksi-'+dateNow()+'.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.wallets)||!Array.isArray(x.tx))throw 0;if(confirm('Pulihkan backup? Data saat ini akan digantikan.')){data=x;persist();closeModal('backupModal');alert('Backup berhasil dipulihkan.')}}catch{alert('File backup tidak valid.')}e.target.value=''};r.readAsText(f)}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
